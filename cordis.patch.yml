@@ -1,0 +1,6 @@
+- insert:
+    - id: lan-proxy
+      name: '@local/dsh-lan-proxy'
+      config:
+        port: 4146
+        # host: 192.168.1.167   # optional; auto-detects the first non-loopback IPv4

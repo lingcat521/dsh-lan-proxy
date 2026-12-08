@@ -1,0 +1,24 @@
+{
+  "name": "dsh-lan-proxy",
+  "version": "1.0.0",
+  "description": "Expose the DeepSeek Harness Web GUI to your LAN (browser link, no app, no QR) by proxying a concrete LAN address to the loopback-only engine and rewriting Host/Origin.",
+  "type": "module",
+  "main": "lib/index.js",
+  "files": [
+    "lib",
+    "cordis.patch.yml"
+  ],
+  "keywords": [
+    "deepseek-harness",
+    "dsh",
+    "dsh-plugin",
+    "proxy",
+    "lan",
+    "remote"
+  ],
+  "license": "MIT",
+  "dependencies": {},
+  "engines": {
+    "node": ">=20"
+  }
+}
