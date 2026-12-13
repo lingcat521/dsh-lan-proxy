@@ -74,6 +74,23 @@ iOS Safari 打开即可，界面与桌面端同源同会话。
 
 在 Android 版 DSH 里，`process.execPath` 不是 node，而是 `/apex/com.android.runtime/bin/linker64`。因此**不要**用 `spawn(process.execPath, ...)` 去跑子进程（会得到 `bad ELF magic`）。本插件把代理服务器**跑在引擎进程内**，规避了这个问题。
 
+## 故障排查
+
+### 症状：远端浏览器白屏 / Safari「服务器已停止响应」，且引擎侧看不到任何请求
+
+先分清「请求到没到服务器」，这决定了问题在网络还是在页面。用一个最简端口验证：在主机上起任意纯文本服务（或本插件的 `/lan`），从远端设备打开。
+
+- **完全没有请求到达** → 网络层被拦，与本插件无关。按下面顺序查：
+  1. 主机上是否有 **VPN / 代理类 App** 处于开启状态（`ifconfig` 里出现 `tun0` 等虚拟网卡）。不少 VPN 会拦入站局域网连接——关掉后通常立即恢复。
+  2. 路由器是否开了 **AP 隔离 / 客户端隔离 / 无线设备隔离**，或远端设备连的是**访客网络**。某些固件会做 proxy-ARP，表现为「主机能 ping 通远端设备，但远端连不上主机」——单向可达即是此特征。
+  3. 2.4G 与 5G 拆成两个 SSID 时，让两台设备连同一个。
+  4. 仍不通就用主机开热点直连，绕开路由器。
+- **请求到达但页面白屏** → 属于客户端启动失败，查引擎日志里 `source=console-error` / `source=page-stall` 的 `dsh-boot-diag` 记录。
+
+### 症状：界面出来了，但某个插件面板报「只接受本机同源请求」
+
+代理必须同时改写 `Host`、`Origin` 和 `Referer`——插件侧的 HTTP 栅栏用 `origin || referer` 与 Host 比对，漏改任何一个都会被判成跨站。`lib/proxy-server.mjs` 里已有对应处理，`scripts/header-rewrite.test.mjs` 是这部分的回归用例（`node scripts/header-rewrite.test.mjs`）。
+
 ## 许可证
 
 MIT
